@@ -1,0 +1,29 @@
+{
+  "name": "idemgate-knolo",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "scope": "files",
+  "file": "pack/files.v5",
+  "policyFile": "pack/policy.json",
+  "sha256": "688a81bb08c8342631ec868a89f943375c8adde2a2ac4695c14c9e0c80503191",
+  "stateRoot": "sha256-410088d3e7a577ad5701b1f29a2f4016d36c1f3879cd2e13894ad02f4d796c62",
+  "bytes": 12200,
+  "chunks": 5,
+  "sourceDigest": "673063484b84b564d9b8b0251eb52d7211bc09d4f42c15f36d8b00846446ca15",
+  "allowPrivate": false,
+  "allowFindings": false,
+  "findingsCount": 0,
+  "overridesCount": 0,
+  "tooling": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4"
+  },
+  "ruleFiles": [
+    "IDEM-01-canonical-fingerprint-mismatch.md",
+    "IDEM-02-inflight-lock-contention.md",
+    "IDEM-03-terminal-replay-within-ttl.md",
+    "IDEM-04-expired-key-reuse-window.md",
+    "IDEM-05-principal-scope-isolation.md"
+  ]
+}

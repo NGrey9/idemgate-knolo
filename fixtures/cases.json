@@ -1,0 +1,324 @@
+{
+  "description": "Synthetic zero-PII idempotency-key retry fixtures covering all six IdemGate verdicts and boundary conditions.",
+  "cases": [
+    {
+      "id": "case-01-brand-new-key",
+      "title": "First-time key with no prior ledger entry",
+      "expectedVerdict": "ALLOW_NEW",
+      "expectedRuleId": null,
+      "stored": null,
+      "incoming": {
+        "idempotencyKey": "idem_demo_001",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766700000000,
+        "payload": {
+          "amountMinor": 10000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      }
+    },
+    {
+      "id": "case-02-reordered-keys-safe-replay",
+      "title": "Same payment with reordered JSON keys within TTL replays safely",
+      "expectedVerdict": "REPLAY_CACHED",
+      "expectedRuleId": "IDEM-03",
+      "stored": {
+        "idempotencyKey": "idem_demo_002",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "COMPLETED",
+        "createdAtMs": 1766700000000,
+        "expiresAtMs": 1766786400000,
+        "cachedHttpStatus": 200,
+        "cachedResponseDigest": "sha256-1111111111111111111111111111111111111111111111111111111111111111",
+        "payload": {
+          "amountMinor": 10000,
+          "currency": "USD",
+          "destination": "acct_dest_a",
+          "metadata": { "invoice": "inv_01", "region": "us-east" }
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_002",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766786399999,
+        "payload": {
+          "destination": "acct_dest_a",
+          "metadata": { "region": "us-east", "invoice": "inv_01" },
+          "currency": "USD",
+          "amountMinor": 10000
+        }
+      }
+    },
+    {
+      "id": "case-03-same-total-mutated-destination",
+      "title": "Identical amount and currency but changed destination account must fail 422",
+      "expectedVerdict": "CONFLICT_422",
+      "expectedRuleId": "IDEM-01",
+      "stored": {
+        "idempotencyKey": "idem_demo_003",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "COMPLETED",
+        "createdAtMs": 1766700000000,
+        "expiresAtMs": 1766786400000,
+        "cachedHttpStatus": 200,
+        "payload": {
+          "amountMinor": 10000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_003",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766700120000,
+        "payload": {
+          "amountMinor": 10000,
+          "currency": "USD",
+          "destination": "acct_dest_b"
+        }
+      }
+    },
+    {
+      "id": "case-04-string-vs-integer-amount-drift",
+      "title": "String \"10000\" vs integer 10000 is a canonical type mismatch (422)",
+      "expectedVerdict": "CONFLICT_422",
+      "expectedRuleId": "IDEM-01",
+      "stored": {
+        "idempotencyKey": "idem_demo_004",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "COMPLETED",
+        "createdAtMs": 1766700000000,
+        "expiresAtMs": 1766786400000,
+        "cachedHttpStatus": 200,
+        "payload": {
+          "amountMinor": 10000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_004",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766700120000,
+        "payload": {
+          "amountMinor": "10000",
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      }
+    },
+    {
+      "id": "case-05-inflight-concurrent-retry",
+      "title": "Identical payload arriving while original attempt is IN_FLIGHT returns 409",
+      "expectedVerdict": "RETRY_LATER_409",
+      "expectedRuleId": "IDEM-02",
+      "stored": {
+        "idempotencyKey": "idem_demo_005",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "IN_FLIGHT",
+        "createdAtMs": 1766700000000,
+        "lockExpiresAtMs": 1766700060000,
+        "expiresAtMs": 1766786400000,
+        "payload": {
+          "amountMinor": 25000,
+          "currency": "USD",
+          "destination": "acct_dest_c"
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_005",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766700005000,
+        "payload": {
+          "currency": "USD",
+          "amountMinor": 25000,
+          "destination": "acct_dest_c"
+        }
+      }
+    },
+    {
+      "id": "case-06-inflight-mutated-payload-still-422",
+      "title": "Mutated payload against an IN_FLIGHT key flags IDEM-01 (422) rather than masking as 409",
+      "expectedVerdict": "CONFLICT_422",
+      "expectedRuleId": "IDEM-01",
+      "stored": {
+        "idempotencyKey": "idem_demo_006",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "IN_FLIGHT",
+        "createdAtMs": 1766700000000,
+        "lockExpiresAtMs": 1766700060000,
+        "expiresAtMs": 1766786400000,
+        "payload": {
+          "amountMinor": 25000,
+          "currency": "USD",
+          "destination": "acct_dest_c"
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_006",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766700005000,
+        "payload": {
+          "amountMinor": 25001,
+          "currency": "USD",
+          "destination": "acct_dest_c"
+        }
+      }
+    },
+    {
+      "id": "case-07-exact-expiry-boundary-hold",
+      "title": "Exact half-open boundary nowMs === expiresAtMs must HOLD_EXPIRED_KEY",
+      "expectedVerdict": "HOLD_EXPIRED_KEY",
+      "expectedRuleId": "IDEM-04",
+      "stored": {
+        "idempotencyKey": "idem_demo_007",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "COMPLETED",
+        "createdAtMs": 1766700000000,
+        "expiresAtMs": 1766786400000,
+        "cachedHttpStatus": 200,
+        "payload": {
+          "amountMinor": 5000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_007",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766786400000,
+        "payload": {
+          "amountMinor": 5000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      }
+    },
+    {
+      "id": "case-08-stale-inflight-lock-hold",
+      "title": "IN_FLIGHT record whose lock lease expired holds for reconciliation",
+      "expectedVerdict": "HOLD_EXPIRED_KEY",
+      "expectedRuleId": "IDEM-04",
+      "stored": {
+        "idempotencyKey": "idem_demo_008",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "IN_FLIGHT",
+        "createdAtMs": 1766700000000,
+        "lockExpiresAtMs": 1766700060000,
+        "expiresAtMs": 1766786400000,
+        "payload": {
+          "amountMinor": 5000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_008",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766700060000,
+        "payload": {
+          "amountMinor": 5000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      }
+    },
+    {
+      "id": "case-09-cross-tenant-key-collision",
+      "title": "Different tenant reusing an existing key fails closed with DENY_SCOPE_MISMATCH",
+      "expectedVerdict": "DENY_SCOPE_MISMATCH",
+      "expectedRuleId": "IDEM-05",
+      "stored": {
+        "idempotencyKey": "idem_demo_009",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "COMPLETED",
+        "createdAtMs": 1766700000000,
+        "expiresAtMs": 1766786400000,
+        "cachedHttpStatus": 200,
+        "payload": {
+          "amountMinor": 10000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_009",
+        "tenantId": "tenant_beta",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "nowMs": 1766700010000,
+        "payload": {
+          "amountMinor": 99999,
+          "currency": "USD",
+          "destination": "acct_dest_z"
+        }
+      }
+    },
+    {
+      "id": "case-10-cross-endpoint-key-reuse",
+      "title": "Same tenant reusing an Idempotency-Key across payouts and refunds fails closed (IDEM-05)",
+      "expectedVerdict": "DENY_SCOPE_MISMATCH",
+      "expectedRuleId": "IDEM-05",
+      "stored": {
+        "idempotencyKey": "idem_demo_010",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/payouts",
+        "state": "COMPLETED",
+        "createdAtMs": 1766700000000,
+        "expiresAtMs": 1766786400000,
+        "cachedHttpStatus": 200,
+        "payload": {
+          "amountMinor": 10000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      },
+      "incoming": {
+        "idempotencyKey": "idem_demo_010",
+        "tenantId": "tenant_alpha",
+        "principal": "svc_checkout",
+        "endpoint": "POST /v1/refunds",
+        "nowMs": 1766700010000,
+        "payload": {
+          "amountMinor": 10000,
+          "currency": "USD",
+          "destination": "acct_dest_a"
+        }
+      }
+    }
+  ]
+}

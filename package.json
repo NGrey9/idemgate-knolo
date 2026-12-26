@@ -1,0 +1,19 @@
+{
+  "name": "idemgate-knolo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "IdemGate: Apache-2.0 Knolo V5 Knowledge Pack and verified MCP receipt proof for API idempotency-key conflict, replay-window, and tenant-isolation decisions.",
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "build-proof": "node scripts/build-and-prove.mjs",
+    "verify": "node scripts/verify-proof.mjs",
+    "test": "node --test test/idemgate.test.mjs"
+  },
+  "devDependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4"
+  }
+}

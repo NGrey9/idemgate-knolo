@@ -1,0 +1,112 @@
+{
+  "version": "knolo-receipt-bundle-v1",
+  "type": "openclaw-knolo-query-v1",
+  "pack": {
+    "byteSha256": "688a81bb08c8342631ec868a89f943375c8adde2a2ac4695c14c9e0c80503191",
+    "stateRoot": "sha256-410088d3e7a577ad5701b1f29a2f4016d36c1f3879cd2e13894ad02f4d796c62"
+  },
+  "principal": "box:reader",
+  "policy": {
+    "version": 1,
+    "default": "deny",
+    "rules": [
+      {
+        "effect": "allow",
+        "action": "query",
+        "principal": "box:reader",
+        "kind": "chunk"
+      },
+      {
+        "effect": "allow",
+        "action": "read",
+        "principal": "box:reader",
+        "kind": "chunk"
+      }
+    ]
+  },
+  "redacted": {
+    "caller": true
+  },
+  "receipt": {
+    "version": "openclaw-knolo-query-v1",
+    "receiptId": "qr_5ea1c4f97e3447e6b369c6d8",
+    "createdAt": "2026-12-26T00:55:26.773Z",
+    "imageId": "idemgate-rules",
+    "byteSha256": "688a81bb08c8342631ec868a89f943375c8adde2a2ac4695c14c9e0c80503191",
+    "stateRoot": "sha256-410088d3e7a577ad5701b1f29a2f4016d36c1f3879cd2e13894ad02f4d796c62",
+    "query": "IDEM-04 expired key reuse window",
+    "match": "all",
+    "hitCount": 1,
+    "durationMs": 7,
+    "queryResult": {
+      "version": 1,
+      "stateRoot": "sha256-410088d3e7a577ad5701b1f29a2f4016d36c1f3879cd2e13894ad02f4d796c62",
+      "plan": {
+        "version": 1,
+        "source": "knowledge-image-v5",
+        "kind": "chunk",
+        "filters": [],
+        "search": null,
+        "limit": 3,
+        "textQuery": {
+          "mode": "all",
+          "terms": [
+            {
+              "text": "idem-04",
+              "phrase": false
+            },
+            {
+              "text": "expired",
+              "phrase": false
+            },
+            {
+              "text": "key",
+              "phrase": false
+            },
+            {
+              "text": "reuse",
+              "phrase": false
+            },
+            {
+              "text": "window",
+              "phrase": false
+            }
+          ],
+          "rank": "relevance"
+        }
+      },
+      "planRoot": "sha256-26c386cb2f8e4b086321def53b56a3f8f9ff25fadd83bc888717789002616f88",
+      "hits": [
+        {
+          "objectId": "sha256-5785826b161a48cc423b915a19379a77d0ce66a17d544e0387be5e5b6d0c4146",
+          "kind": "chunk"
+        }
+      ],
+      "resultRoot": "sha256-cb23e4f942a968e7ba1473998326247bf73766980eb6276dffbc2b257d1aa9ff"
+    },
+    "authorization": {
+      "version": 1,
+      "stateRoot": "sha256-410088d3e7a577ad5701b1f29a2f4016d36c1f3879cd2e13894ad02f4d796c62",
+      "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+      "planRoot": "sha256-26c386cb2f8e4b086321def53b56a3f8f9ff25fadd83bc888717789002616f88",
+      "principal": "box:reader",
+      "action": "query",
+      "decision": "allow",
+      "allowedHits": [
+        {
+          "objectId": "sha256-5785826b161a48cc423b915a19379a77d0ce66a17d544e0387be5e5b6d0c4146",
+          "kind": "chunk"
+        }
+      ],
+      "deniedHits": [],
+      "authorizationRoot": "sha256-831be7ca1fd84ef0df6faec5b5aa594b4a3c5df66d892a9e081cc609f5e73e4c"
+    },
+    "returned": [
+      {
+        "objectId": "sha256-5785826b161a48cc423b915a19379a77d0ce66a17d544e0387be5e5b6d0c4146",
+        "start": 0,
+        "end": 1396
+      }
+    ]
+  }
+}
